@@ -284,8 +284,9 @@ extension Platform {
     // TIOCGWINSZ is a complex macro, so we need the flattened value.
     let tiocgwinsz = Int32(0x4008_7468)
     let err = ioctl(STDOUT_FILENO, tiocgwinsz, &w)
-    #elseif arch(powerpc) && canImport(Glibc)
-    // Swift does not import TIOCGWINSZ here: _IOR('t', 104, struct winsize).
+    #elseif os(Linux) && (arch(powerpc) || arch(powerpc64) || arch(powerpc64le))
+    // On PowerPC, TIOCGWINSZ is _IOR('t', 104, struct winsize), a macro Swift
+    // doesn't import, so use its value.
     let err = ioctl(STDOUT_FILENO, UInt(0x4008_7468), &w)
     #elseif canImport(Musl)
     let err = ioctl(STDOUT_FILENO, UInt(TIOCGWINSZ), &w)
